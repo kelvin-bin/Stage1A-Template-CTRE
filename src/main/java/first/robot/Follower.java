@@ -1,8 +1,4 @@
 package first.robot;
 
-/**
- * Follower
- */
-public class Follower {
-
-}
+/** Follower */
+public class Follower {}

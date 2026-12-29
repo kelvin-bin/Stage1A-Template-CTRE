@@ -5,17 +5,16 @@
  */
 package first.robot;
 
-import org.wpilib.drive.DifferentialDrive;
-import org.wpilib.framework.OpModeRobot;
-import org.wpilib.hardware.bus.CANPort;
-
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.configs.TalonFXConfigurator;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
+import first.robot.simulation.DrivetrainSim;
+import org.wpilib.drive.DifferentialDrive;
+import org.wpilib.framework.OpModeRobot;
+import org.wpilib.hardware.bus.CANPort;
 
 /**
  * The methods in this class are called automatically as described in the OpModeRobot documentation.
@@ -32,11 +31,9 @@ public class Robot extends OpModeRobot {
   private final TalonFX rightLeader = new TalonFX(2, new CANBus(CANPort.CAN_S0));
   private final TalonFX rightFollower = new TalonFX(3, new CANBus(CANPort.CAN_S0));
 
-  public final DifferentialDrive drivetrain = 
-  new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
-
-
-
+  public final DifferentialDrive drivetrain =
+      new DifferentialDrive(leftLeader::setThrottle, rightLeader::setThrottle);
+  private final DrivetrainSim drivetrainSim = new DrivetrainSim(leftLeader, rightLeader);
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -44,23 +41,22 @@ public class Robot extends OpModeRobot {
    */
   public Robot() {
 
-  TalonFXConfiguration leftConfig = new TalonFXConfiguration();
-  leftConfig.MotorOutput.withInverted(InvertedValue.Clockwise_Positive);
+    TalonFXConfiguration leftConfig = new TalonFXConfiguration();
+    leftConfig.MotorOutput.withInverted(InvertedValue.Clockwise_Positive);
 
-  leftLeader.getConfigurator().apply(leftConfig);
-  leftFollower.getConfigurator().apply(leftConfig);
-  leftFollower.setControl(new Follower(leftLeader.getDeviceID(), MotorAlignmentValue.Aligned));
+    leftLeader.getConfigurator().apply(leftConfig);
+    leftFollower.getConfigurator().apply(leftConfig);
+    leftFollower.setControl(new Follower(leftLeader.getDeviceID(), MotorAlignmentValue.Aligned));
 
-  TalonFXConfiguration rightConfig = new TalonFXConfiguration();
-  rightConfig.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
-  rightLeader.getConfigurator().apply(rightConfig);
-  rightFollower.getConfigurator().apply(rightConfig);
-  rightFollower.setControl(new Follower(rightLeader.getDeviceID(), MotorAlignmentValue.Aligned));
-
+    TalonFXConfiguration rightConfig = new TalonFXConfiguration();
+    rightConfig.MotorOutput.withInverted(InvertedValue.CounterClockwise_Positive);
+    rightLeader.getConfigurator().apply(rightConfig);
+    rightFollower.getConfigurator().apply(rightConfig);
+    rightFollower.setControl(new Follower(rightLeader.getDeviceID(), MotorAlignmentValue.Aligned));
   }
 
   @Override
-  public void simulationPeriodic() {}
-
-
-} 
+  public void simulationPeriodic() {
+    drivetrainSim.periodic();
+  }
+}
