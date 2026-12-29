@@ -41,7 +41,6 @@ public class MyAuto extends PeriodicOpMode {
     } else if (autoTimer.hasElapsed(4.0)) {
 
       robot.drivetrain.arcadeDrive(0.5, 0);
-
-    } 
+    }
   }
 }
